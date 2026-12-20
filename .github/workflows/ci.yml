@@ -1,0 +1,88 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: desk_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d desk_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - name: SQLite API tests
+        run: python -m pytest -q
+      - name: PostgreSQL API tests
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://test:test-only@localhost:5432/desk_test
+        run: python -m pytest -q
+  frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: frontend
+        run: npm ci
+      - working-directory: frontend
+        run: npm run build
+      - name: Build public demo
+        working-directory: frontend
+        env:
+          VITE_DEMO: 'true'
+        run: npm run build
+      - name: Install browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Browser demo tests
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Save verified dashboard screenshots
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: dashboard-screenshots
+          path: frontend/test-results/*.png
+          if-no-files-found: error
+      - name: Backend integration setup
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Authenticated browser smoke test
+        env:
+          DATABASE_URL: sqlite:///./ci-smoke.db
+        run: |
+          cd backend
+          python -m app.seed --demo
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/deskops-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do curl -fsS http://127.0.0.1:8000/api/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8000/api/health
+          cd ../frontend
+          TEST_REAL=true npm run test:e2e
