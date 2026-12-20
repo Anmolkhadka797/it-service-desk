@@ -6,6 +6,10 @@ DeskOps is a service management workspace for handling employee support requests
 
 **[Open the interactive demo](https://anmolkhadka797.github.io/it-service-desk/)** — it uses fictional records and browser storage; it does not connect to the authenticated backend or store real account passwords.
 
+![DeskOps service overview displaying fictional tickets, priority metrics, SLA tracking, and asset inventory](docs/screenshots/dashboard-desktop.png)
+
+[View the mobile dashboard](docs/screenshots/dashboard-mobile.png)
+
 ## What it does
 
 | Capability | Implementation |
