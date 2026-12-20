@@ -33,7 +33,7 @@ function Empty({children}:{children:ReactNode}){return <div className="empty"><I
 function SearchBox({value,onChange,placeholder='Search…'}:{value:string;onChange:(value:string)=>void;placeholder?:string}){return <label className="searchbox"><Search size={17}/><input aria-label={placeholder} placeholder={placeholder} value={value} onChange={e=>onChange(e.target.value)}/></label>}
 function TicketTable({tickets,onOpen,compact=false}:{tickets:Ticket[];onOpen:(id:number)=>void;compact?:boolean}){
   if(!tickets.length)return <Empty>No matching tickets.</Empty>
-  return <div className="table-scroll"><table><thead><tr><th>Ticket</th><th>Priority</th><th>Status</th>{!compact&&<th>Assigned to</th>}<th>SLA</th><th><span className="sr-only">View</span></th></tr></thead><tbody>
+  return <div className="table-scroll"><table><thead><tr><th>Ticket</th><th>Priority</th><th>Status</th>{!compact&&<th>Assigned to</th>}<th>SLA</th><th aria-label="View"/></tr></thead><tbody>
     {tickets.map(t=><tr key={t.id}><td><button className="ticket-link" onClick={()=>onOpen(t.id)}><small>{ticketNumber(t.id)} · {labels[t.category]}</small><strong>{t.subject}</strong></button></td><td><Badge value={t.priority}/></td><td><Badge value={t.status}/></td>{!compact&&<td><span className="person-cell">{t.assignee?<><span className="avatar mini">{initial(t.assignee.name)}</span>{t.assignee.name}</>:<span className="muted">Unassigned</span>}</span></td>}<td><Sla ticket={t}/></td><td><button aria-label={'View '+t.subject} className="icon-btn table-arrow" onClick={()=>onOpen(t.id)}><ChevronRight size={17}/></button></td></tr>)}
   </tbody></table></div>
 }

@@ -4,7 +4,7 @@
 
 DeskOps is a service management workspace for handling employee support requests, tracking IT equipment, and maintaining troubleshooting documentation. It includes a React/TypeScript interface, FastAPI REST API, relational database, and a role-based ticket lifecycle.
 
-A separate public demonstration uses fictional records and browser storage; it does not connect to the authenticated backend or store real account passwords.
+**[Open the interactive demo](https://anmolkhadka797.github.io/it-service-desk/)** — it uses fictional records and browser storage; it does not connect to the authenticated backend or store real account passwords.
 
 ## What it does
 
